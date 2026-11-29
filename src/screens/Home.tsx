@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronRight, Plus, ShoppingBasket } from 'lucide-react';
+import { ArrowRight, ChevronRight, Pencil, Plus, ShoppingBasket } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { addDays, dayName, dayNum, dayShort, fromISO, rangeLabel, shortDate, weekDays, weekStart } from '../lib/dates';
 import { describePlan, recipeMeta } from '../lib/plan';
@@ -71,13 +71,13 @@ export function Home({ ctx }: { ctx: Ctx }) {
             Edit
           </button>
         </div>
-        <ol className="menu">
+        <ol className="menu has-tools">
           {upcoming.map((d) => {
             const p = describePlan(state.plans[d]);
             const isToday = d === today;
             return (
               <MenuItem key={d} className={isToday ? 'is-today' : ''}>
-                <button className="menu-row" onClick={() => openPicker(d)}>
+                <button className="menu-row" onClick={() => (p?.recipe ? openRecipe(p.recipe.id) : openPicker(d))}>
                   <span className="menu-day">
                     <span className="menu-day-name">{dayShort(d)}</span>
                     <span className="menu-day-num">{dayNum(d)}</span>
@@ -85,6 +85,11 @@ export function Home({ ctx }: { ctx: Ctx }) {
                   <span className={`menu-dish ${p ? '' : 'is-empty'}`}>{p ? p.title : 'Add dinner'}</span>
                   {isToday ? <span className="today-tag">Today</span> : p ? <Marker plan={p} /> : <Plus size={18} className="add-icon" />}
                 </button>
+                {p && (
+                  <button className="icon-btn ghost row-edit" onClick={() => openPicker(d)} aria-label={`Change ${dayName(d)}'s dinner`}>
+                    <Pencil size={16} />
+                  </button>
+                )}
               </MenuItem>
             );
           })}

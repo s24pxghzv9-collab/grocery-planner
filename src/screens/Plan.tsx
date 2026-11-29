@@ -1,7 +1,7 @@
-import { ChevronLeft, ChevronRight, Copy, GripVertical, Plus, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, GripVertical, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { addDays, dayName, dayNum, dayShort, rangeLabel, shortDate, weekDays, weekLabel, DAY_NAMES } from '../lib/dates';
-import { describePlan, formatMinutes } from '../lib/plan';
+import { describePlan, formatMinutes, splitNote } from '../lib/plan';
 import { Marker, catClass } from '../components/Marker';
 import type { Ctx } from '../App';
 
@@ -120,24 +120,41 @@ export function Plan({ ctx }: { ctx: Ctx }) {
       <ol className={`menu menu-lg plan-list ${drag ? 'is-dragging' : ''}`} ref={list}>
         {days.map((d, i) => {
           const p = describePlan(state.plans[d]);
+          // "Out: Liz's party" shows "Liz's party" with "Out" underneath.
+          const plan = state.plans[d];
+          const note = plan?.kind === 'note' ? splitNote(plan.text) : null;
+          const noteLabel = note?.quick && note.detail ? note.quick.text : null;
           const dragging = drag?.from === i;
           const target = drag && drag.over === i && drag.from !== i;
           const cls = [d === today && 'is-today', d < today && 'is-past', dragging && 'dragging', target && 'drop-target'].filter(Boolean).join(' ');
           return (
             <li key={d} className={cls}>
-              <button className="menu-row" onClick={() => openPicker(d)}>
+              <button className="menu-row" onClick={() => (p?.recipe ? ctx.openRecipe(p.recipe.id) : openPicker(d))}>
                 <span className="menu-day wide">
-                  <span className="menu-day-name">{dayName(d)}</span>
+                  <span className="menu-day-name">{dayShort(d)}</span>
                   <span className="menu-day-sub">{d === today ? 'Today' : shortDate(d)}</span>
                 </span>
                 <span className="menu-dish-wrap" style={dragging ? { transform: `translateY(${drag!.dy}px)` } : undefined}>
                   <span className={`menu-dish ${p ? '' : 'is-empty'}`}>{p ? p.title : 'Add dinner'}</span>
-                  {p?.recipe && <span className="menu-sub">{p.recipe.category}{p.recipe.minutes ? ` · ${formatMinutes(p.recipe.minutes)}` : ''}</span>}
+                  {p?.recipe && (
+                    <span className="menu-sub">
+                      <Marker plan={p} size="sm" /> {p.recipe.category}
+                      {p.recipe.minutes ? ` · ${formatMinutes(p.recipe.minutes)}` : ''}
+                    </span>
+                  )}
+                  {noteLabel && p && (
+                    <span className="menu-sub">
+                      <Marker plan={p} size="sm" /> {noteLabel}
+                    </span>
+                  )}
                 </span>
-                {p ? <Marker plan={p} /> : <Plus size={20} className="add-icon" />}
+                {!p && <Plus size={20} className="add-icon" />}
               </button>
               {p && (
                 <span className="plan-row-tools">
+                  <button className="icon-btn ghost" onClick={() => openPicker(d)} aria-label={`Change ${dayName(d)}'s dinner`}>
+                    <Pencil size={16} />
+                  </button>
                   <button className="icon-btn ghost" onClick={() => removeDinner(d)} aria-label={`Remove ${dayName(d)}'s dinner`}>
                     <X size={17} />
                   </button>

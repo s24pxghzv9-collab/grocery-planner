@@ -1810,3 +1810,32 @@ ol {
   padding: 0;
   min-height: 0;
 }
+
+/* Rows with buttons beside them: tap the name for the recipe, pencil to change it. */
+.menu.has-tools > li {
+  display: flex;
+  align-items: center;
+}
+.menu.has-tools .menu-row {
+  flex: 1;
+  min-width: 0;
+}
+.row-edit {
+  color: var(--muted);
+  margin-right: -10px;
+}
+.plan-row-tools .icon-btn {
+  width: 38px;
+}
+.menu-lg.plan-list .menu-row {
+  grid-template-columns: 92px 1fr auto;
+}
+
+.menu-lg.plan-list .menu-row {
+  grid-template-columns: 58px 1fr auto;
+}
+.plan-list .menu-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

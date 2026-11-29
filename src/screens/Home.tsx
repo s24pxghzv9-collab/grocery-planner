@@ -4,6 +4,8 @@ import { addDays, dayName, dayNum, dayShort, fromISO, rangeLabel, shortDate, wee
 import { describePlan, recipeMeta } from '../lib/plan';
 import { Marker } from '../components/Marker';
 import { SyncBadge } from '../components/SyncBadge';
+import { RecipeThumb } from '../components/RecipeThumb';
+import type { Recipe } from '../types';
 import type { Ctx } from '../App';
 
 const HISTORY_START_DAYS = 14;
@@ -39,8 +41,18 @@ export function Home({ ctx }: { ctx: Ctx }) {
         <p className="kicker">Tonight</p>
         {tonight ? (
           <>
-            <h2 className="tonight-dish">{tonight.title}</h2>
-            {tonight.recipe && <p className="tonight-meta">{recipeMeta(tonight.recipe, { serves: true })}</p>}
+            {tonight.recipe ? (
+              <button className="tonight-glance" onClick={() => openRecipe(tonight.recipe!.id)}>
+                <span className="tonight-text">
+                  <h2 className="tonight-dish">{tonight.title}</h2>
+                  <span className="tonight-meta">{recipeMeta(tonight.recipe, { serves: true })}</span>
+                </span>
+                {tonight.recipe.image && <RecipeThumb recipe={tonight.recipe} />}
+              </button>
+            ) : (
+              <h2 className="tonight-dish">{tonight.title}</h2>
+            )}
+            {tonight.recipe && <IngredientGlance recipe={tonight.recipe} />}
             <div className="tonight-actions">
               {tonight.recipe && (
                 <button className="btn btn-inverse" onClick={() => openRecipe(tonight.recipe!.id)}>
@@ -132,6 +144,20 @@ export function Home({ ctx }: { ctx: Ctx }) {
         onMore={() => setHistoryDays((n) => n + HISTORY_STEP_DAYS)}
       />
     </main>
+  );
+}
+
+/** "Ribeye steaks, butter, thyme, garlic + 4 more": what you'll need, at a glance. */
+function IngredientGlance({ recipe }: { recipe: Recipe }) {
+  const main = recipe.ingredients.filter((i) => !i.staple);
+  if (!main.length) return <p className="tonight-glance-ings">No ingredients added yet</p>;
+  const shown = main.slice(0, 5).map((i) => i.name);
+  const more = main.length - shown.length;
+  return (
+    <p className="tonight-glance-ings">
+      {shown.join(', ')}
+      {more > 0 ? ` + ${more} more` : ''}
+    </p>
   );
 }
 

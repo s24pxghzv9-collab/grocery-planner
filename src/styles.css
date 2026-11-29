@@ -686,7 +686,8 @@ ol {
 
 .sheet-backdrop {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto 0;
+  height: 100dvh;
   background: rgba(20, 16, 12, 0.42);
   z-index: 50;
   display: flex;
@@ -697,7 +698,7 @@ ol {
 .sheet {
   width: 100%;
   max-width: 560px;
-  max-height: 90dvh;
+  max-height: calc(100% - 44px);
   background: var(--paper);
   border-radius: 26px 26px 0 0;
   display: flex;
@@ -1838,4 +1839,64 @@ ol {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Picker while searching: notes hidden, search pinned at the top, sheet full height. */
+.sheet.searching {
+  height: calc(100% - 44px);
+}
+.sheet.searching .sheet-footer {
+  display: none;
+}
+.picker-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.picker-search .search {
+  flex: 1;
+}
+.sheet.searching .picker-search {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  margin: 0 calc(-1 * var(--pad));
+  padding: 0 var(--pad) 4px;
+}
+
+/* Tonight: tap the name or photo for the recipe; ingredients at a glance */
+.tonight-glance {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  color: inherit;
+  width: 100%;
+}
+.tonight-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tonight-glance .tonight-meta {
+  display: block;
+}
+.tonight-glance .thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+.tonight-glance-ings {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--paper) 18%, transparent);
+  font-size: 15px;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+.tonight-glance-ings::first-letter {
+  text-transform: uppercase;
 }

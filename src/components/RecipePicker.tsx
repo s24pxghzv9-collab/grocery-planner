@@ -24,7 +24,12 @@ export function RecipePicker({ day, plans, weekDays, onPick, onNewRecipe, onClos
   // After tapping Out / Takeaway / Leftovers: an optional "what are you doing?" box.
   const [detailFor, setDetailFor] = useState<string | null>(null);
   const [detail, setDetail] = useState('');
-  useEffect(() => setDetailFor(null), [day]);
+  // Typing a search: hide everything else so the results fit above the keyboard.
+  const [searching, setSearching] = useState(false);
+  useEffect(() => {
+    setDetailFor(null);
+    setSearching(false);
+  }, [day]);
 
   // Recipes already used this week, or in the 7 days before it, to help avoid repeats.
   const recentUse = useMemo(() => {
@@ -62,6 +67,7 @@ export function RecipePicker({ day, plans, weekDays, onPick, onNewRecipe, onClos
     setQuery('');
     setCustomNote(null);
     setDetailFor(null);
+    setSearching(false);
     onPick(day, plan);
   };
 
@@ -86,6 +92,7 @@ export function RecipePicker({ day, plans, weekDays, onPick, onNewRecipe, onClos
     <Sheet
       open
       onClose={onClose}
+      className={searching ? 'searching' : ''}
       title={
         <span key={day} className="fade-in">
           {dayName(day)}
@@ -105,6 +112,8 @@ export function RecipePicker({ day, plans, weekDays, onPick, onNewRecipe, onClos
         </div>
       }
     >
+      {!searching && (
+        <>
       <div className="quick-notes">
         {QUICK_NOTES.map(({ text, icon: Icon }) => (
           <button key={text} className={`quick-note ${isNote(text) ? 'on' : ''}`} onClick={() => pickQuick(text)}>
@@ -167,15 +176,32 @@ export function RecipePicker({ day, plans, weekDays, onPick, onNewRecipe, onClos
         </form>
       )}
 
-      <div className="search">
-        <Search size={18} className="search-icon" />
-        <input
-          className="input"
-          type="search"
-          placeholder="Search, or type a new dinner"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        </>
+      )}
+
+      <div className="picker-search">
+        <div className="search">
+          <Search size={18} className="search-icon" />
+          <input
+            className="input"
+            type="search"
+            placeholder="Search, or type a new dinner"
+            value={query}
+            onFocus={() => setSearching(true)}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        {searching && (
+          <button
+            className="btn btn-quiet btn-sm"
+            onClick={() => {
+              setQuery('');
+              setSearching(false);
+            }}
+          >
+            Cancel
+          </button>
+        )}
       </div>
 
       <div className="filters">
@@ -194,7 +220,7 @@ export function RecipePicker({ day, plans, weekDays, onPick, onNewRecipe, onClos
         ))}
       </div>
 
-      <ul className="recipe-rows">
+      <ul className="recipe-rows" onTouchMove={() => (document.activeElement as HTMLElement | null)?.blur()}>
         {filtered.map((r) => {
           const selected = current?.kind === 'recipe' && current.recipeId === r.id;
           const thisWeek = recentUse.thisWeek.has(r.id);

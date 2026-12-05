@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight, Copy, GripVertical, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { addDays, dayName, dayNum, dayShort, rangeLabel, shortDate, weekDays, weekLabel, DAY_NAMES } from '../lib/dates';
+import { addDays, dayName, dayShort, rangeLabel, shortDate, weekDays, weekLabel, DAY_NAMES } from '../lib/dates';
 import { describePlan, formatMinutes, splitNote } from '../lib/plan';
-import { Marker, catClass } from '../components/Marker';
+import { Marker } from '../components/Marker';
 import type { Ctx } from '../App';
 
 export function Plan({ ctx }: { ctx: Ctx }) {
@@ -24,8 +24,12 @@ export function Plan({ ctx }: { ctx: Ctx }) {
   };
 
   const clearWeek = () => {
-    if (!confirm(`Clear all dinners for ${rangeLabel(planWeek)}?`)) return;
-    dispatch(days.filter((d) => state.plans[d]).map((d) => ({ t: 'plan' as const, date: d, plan: null })));
+    const cleared = days.filter((d) => state.plans[d]).map((d) => ({ date: d, plan: state.plans[d] }));
+    dispatch(cleared.map(({ date }) => ({ t: 'plan' as const, date, plan: null })));
+    toast(`Cleared ${cleared.length} dinner${cleared.length === 1 ? '' : 's'}`, {
+      label: 'Undo',
+      run: () => dispatch(cleared.map(({ date, plan }) => ({ t: 'plan' as const, date, plan }))),
+    });
   };
 
   const removeDinner = (d: string) => {
@@ -102,20 +106,6 @@ export function Plan({ ctx }: { ctx: Ctx }) {
           <ChevronRight size={22} />
         </button>
       </header>
-
-      <div className="week-strip" role="group" aria-label="Days this week">
-        {days.map((d) => {
-          const p = describePlan(state.plans[d]);
-          const cls = [d === today && 'is-today', d < today && 'is-past', p && 'is-planned'].filter(Boolean).join(' ');
-          return (
-            <button key={d} className={`week-strip-day ${cls}`} onClick={() => openPicker(d)} aria-label={`${dayName(d)} ${shortDate(d)}${p ? `: ${p.title}` : ''}`}>
-              <span className="week-strip-name">{dayShort(d)}</span>
-              <span className="week-strip-num">{dayNum(d)}</span>
-              <span className={`week-strip-dot ${catClass(p?.category)} ${p?.icon ? 'is-note' : ''}`} />
-            </button>
-          );
-        })}
-      </div>
 
       <ol className={`menu menu-lg plan-list ${drag ? 'is-dragging' : ''}`} ref={list}>
         {days.map((d, i) => {

@@ -1231,61 +1231,6 @@ ol {
   text-underline-offset: 3px;
 }
 
-/* ---------- Plan: week strip ---------- */
-
-.week-strip {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 10px 0 8px;
-  margin-top: -6px;
-}
-.week-strip-day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-.week-strip-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.week-strip-num {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 17px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.week-strip-day.is-past .week-strip-num {
-  color: var(--muted);
-  text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
-  font-weight: 500;
-}
-.week-strip-day.is-today .week-strip-num {
-  background: var(--accent);
-  color: #fff;
-  text-decoration: none;
-}
-.week-strip-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-.is-planned .week-strip-dot {
-  background: var(--cat, var(--muted));
-}
-.is-planned .week-strip-dot.is-note {
-  background: var(--muted);
-}
-
 .add-icon {
   color: var(--muted);
 }
@@ -1968,4 +1913,12 @@ ol {
 .sheet-grab {
   touch-action: none;
   flex-shrink: 0;
+}
+
+/* Recipe: cupboard staples get their own labelled group */
+.ingredients-sub {
+  margin: 18px 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
 }

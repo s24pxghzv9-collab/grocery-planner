@@ -47,9 +47,12 @@ export function RecipePicker({ day, plans, weekDays, onPick, onNewRecipe, onClos
     return { thisWeek, lastWeek };
   }, [plans, weekDays, day]);
 
+  // RECIPES is replaced when recipes change (including ones added on the other phone),
+  // so depend on it: otherwise the list stays as it was when the picker opened.
+  const all = RECIPES;
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return RECIPES.filter(
+    return all.filter(
       (r) =>
         (!category || r.category === category) &&
         (!q ||
@@ -57,7 +60,7 @@ export function RecipePicker({ day, plans, weekDays, onPick, onNewRecipe, onClos
           r.tags.some((t) => t.toLowerCase().includes(q)) ||
           r.ingredients.some((i) => i.name.toLowerCase().includes(q))),
     );
-  }, [query, category]);
+  }, [all, query, category]);
 
   if (!day) return null;
   const current = plans[day];

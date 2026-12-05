@@ -13,7 +13,7 @@
   --sunk: #ebe5d8;
   --ink: #1f1c18;
   --ink-2: #4a453e;
-  --muted: #857d71;
+  --muted: #6b6358;
   --line: #e0d8c8;
   --line-strong: #c9bfad;
   --accent: #c4452c;
@@ -1899,4 +1899,48 @@ ol {
 }
 .tonight-glance-ings::first-letter {
   text-transform: uppercase;
+}
+
+/* Plan rows: the name gets the full width; the tools sit on the line below it. */
+.plan-list > li {
+  position: relative;
+  display: block;
+}
+.plan-list .menu-row {
+  width: 100%;
+  align-items: start;
+  padding: 14px 2px;
+  min-height: 0;
+}
+.plan-list .menu-dish-wrap {
+  gap: 6px;
+  min-height: 46px;
+}
+.plan-list .menu-sub {
+  min-height: 20px;
+  padding-right: 120px;
+}
+.plan-list .plan-row-tools {
+  position: absolute;
+  right: -8px;
+  bottom: 4px;
+  margin: 0;
+}
+.plan-list .plan-row-tools .icon-btn {
+  width: 40px;
+  height: 40px;
+}
+.plan-list .add-icon {
+  align-self: center;
+}
+/* Past days: readable, just quieter (was 42% opacity, too faint to read). */
+.menu li.is-past .menu-row {
+  opacity: 1;
+}
+.menu li.is-past .menu-dish,
+.menu li.is-past .menu-day-name {
+  color: var(--ink-2);
+}
+.menu li.is-past .marker {
+  opacity: 0.6;
 }

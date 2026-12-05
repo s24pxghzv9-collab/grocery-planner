@@ -142,9 +142,9 @@ export function Plan({ ctx }: { ctx: Ctx }) {
                       {p.recipe.minutes ? ` · ${formatMinutes(p.recipe.minutes)}` : ''}
                     </span>
                   )}
-                  {noteLabel && p && (
+                  {p && !p.recipe && (
                     <span className="menu-sub">
-                      <Marker plan={p} size="sm" /> {noteLabel}
+                      <Marker plan={p} size="sm" /> {noteLabel ?? (note?.quick ? '' : 'Note')}
                     </span>
                   )}
                 </span>
@@ -155,9 +155,12 @@ export function Plan({ ctx }: { ctx: Ctx }) {
                   <button className="icon-btn ghost" onClick={() => openPicker(d)} aria-label={`Change ${dayName(d)}'s dinner`}>
                     <Pencil size={16} />
                   </button>
+                  {d >= today && (
                   <button className="icon-btn ghost" onClick={() => removeDinner(d)} aria-label={`Remove ${dayName(d)}'s dinner`}>
                     <X size={17} />
                   </button>
+                  )}
+                  {d >= today && (
                   <button
                     className="icon-btn ghost grip"
                     aria-label={`Drag ${p.title} to another day`}
@@ -168,6 +171,7 @@ export function Plan({ ctx }: { ctx: Ctx }) {
                   >
                     <GripVertical size={18} />
                   </button>
+                  )}
                 </span>
               )}
             </li>

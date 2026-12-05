@@ -67,14 +67,32 @@ export function RecipeDetail({
             </button>
           </p>
         )}
+        {/* What to buy first, then the cupboard staples under their own label (they were just greyed out before). */}
         <ul className="ingredients">
-          {recipe.ingredients.map((i) => (
-            <li key={i.name} className={i.staple ? 'staple' : ''}>
-              <span className="ingredients-qty">{formatQty(i)}</span>
-              <span>{i.name}</span>
-            </li>
-          ))}
+          {recipe.ingredients
+            .filter((i) => !i.staple)
+            .map((i) => (
+              <li key={i.name}>
+                <span className="ingredients-qty">{formatQty(i)}</span>
+                <span>{i.name}</span>
+              </li>
+            ))}
         </ul>
+        {recipe.ingredients.some((i) => i.staple) && (
+          <>
+            <p className="ingredients-sub">Usually in the cupboard</p>
+            <ul className="ingredients">
+              {recipe.ingredients
+                .filter((i) => i.staple)
+                .map((i) => (
+                  <li key={i.name} className="staple">
+                    <span className="ingredients-qty">{formatQty(i)}</span>
+                    <span>{i.name}</span>
+                  </li>
+                ))}
+            </ul>
+          </>
+        )}
       </section>
 
       {recipe.method && recipe.method.length > 0 && (

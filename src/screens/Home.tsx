@@ -16,7 +16,8 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 export function Home({ ctx }: { ctx: Ctx }) {
   const { state, today, currentWeek, openPicker, openRecipe, goPlan, goList, listSummary } = ctx;
   // Today first, then the rest of this week. Next week has its own section below.
-  const upcoming = weekDays(currentWeek).filter((d) => d >= today);
+  // Tonight has its own card above, so the list starts from tomorrow.
+  const upcoming = weekDays(currentWeek).filter((d) => d > today);
   const [historyDays, setHistoryDays] = useState(HISTORY_START_DAYS);
   const tonight = describePlan(state.plans[today]);
   const nextWeek = addDays(currentWeek, 7);
@@ -76,9 +77,10 @@ export function Home({ ctx }: { ctx: Ctx }) {
         )}
       </section>
 
+      {upcoming.length > 0 && (
       <section>
         <div className="section-head">
-          <h2 className="section-label">Coming up</h2>
+          <h2 className="section-label">Rest of this week</h2>
           <button className="link" onClick={() => goPlan(currentWeek)}>
             Edit
           </button>
@@ -107,6 +109,7 @@ export function Home({ ctx }: { ctx: Ctx }) {
           })}
         </ol>
       </section>
+      )}
 
       <section className="next-week">
         <div className="section-head">

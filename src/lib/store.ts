@@ -61,10 +61,23 @@ function normalise(s: Partial<AppState>): AppState {
 
 export type Dispatch = (ops: Op | Op[]) => void;
 
-export function useHouseholdState(): { state: AppState; dispatch: Dispatch; status: SyncStatus } {
+async function post(ops: Op[]): Promise<number> {
+  const res = await fetch(API, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ops }),
+  });
+  if (res.status !== 400 && res.status !== 503 && !res.ok) throw new Error(`HTTP ${res.status}`);
+  if (res.status === 400) console.warn('Sync rejected edits', await res.text());
+  return res.status;
+}
+
+export function useHouseholdState(): { state: AppState; dispatch: Dispatch; status: SyncStatus; rejected: number } {
   const [base, setBase] = useState<AppState>(() => normalise(read(BASE_KEY, {})));
   const [pending, setPending] = useState<Op[]>(() => read(QUEUE_KEY, []));
   const [status, setStatus] = useState<SyncStatus>('connecting');
+  // Running count of edits the server refused, so the app can say so instead of losing them silently.
+  const [rejected, setRejected] = useState(0);
 
   // Refs so async callbacks always see the latest values.
   const pendingRef = useRef(pending);
@@ -107,21 +120,24 @@ export function useHouseholdState(): { state: AppState; dispatch: Dispatch; stat
     setStatus('saving');
     let sent = false;
     try {
-      const res = await fetch(API, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ops: batch }),
-      });
-      if (res.status === 503) return goLocal();
-      if (res.status === 400) {
-        // The server will never accept these; drop them rather than retrying forever.
-        console.warn('Sync rejected a batch of edits', await res.text());
-      } else if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+      const status = await post(batch);
+      if (status === 503) return goLocal();
+      // The server refused the batch. Send the edits one by one so a single bad edit
+      // doesn't take good ones down with it; keep the ones it accepts.
+      let accepted = batch;
+      if (status === 400) {
+        accepted = [];
+        for (const op of batch) {
+          const one = await post([op]);
+          if (one === 503) return goLocal();
+          if (one === 400) continue;
+          accepted.push(op);
+        }
+        setRejected((n) => n + batch.length - accepted.length);
       }
       sent = true;
       flushSeq.current++;
-      setBase((b) => applyOps(b, batch));
+      setBase((b) => applyOps(b, accepted));
       setPending((p) => p.slice(batch.length));
       pendingRef.current = pendingRef.current.slice(batch.length);
       setStatus(pendingRef.current.length ? 'saving' : 'synced');
@@ -212,7 +228,7 @@ export function useHouseholdState(): { state: AppState; dispatch: Dispatch; stat
   );
 
   const state = useMemo(() => applyOps(base, pending), [base, pending]);
-  return { state, dispatch, status };
+  return { state, dispatch, status, rejected };
 }
 
 export function weekShopping(state: AppState, start: string): WeekShopping {

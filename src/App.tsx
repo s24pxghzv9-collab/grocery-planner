@@ -6,7 +6,7 @@ import { RecipeEditor } from './components/RecipeEditor';
 import { draftFromRecipe, draftFromText, recipeFromDraft, type EditorDraft } from './lib/recipeDraft';
 import { parseAmount } from './lib/recipeReader';
 import { RecipePicker } from './components/RecipePicker';
-import { RECIPES_BY_ID, isBuiltIn, setHouseholdRecipes } from './data/recipes';
+import { RECIPES_BY_ID, setHouseholdRecipes } from './data/recipes';
 import { addDays, dayName, todayISO, weekDays, weekLabel, weekStart } from './lib/dates';
 import { buildShoppingList, type ShoppingItem } from './lib/shopping';
 import { useHouseholdState, weekShopping, type Dispatch, type SyncStatus } from './lib/store';
@@ -79,7 +79,7 @@ function useToday(): string {
 }
 
 export default function App() {
-  const { state, dispatch, status: syncStatus } = useHouseholdState();
+  const { state, dispatch, status: syncStatus, rejected } = useHouseholdState();
   // Merge recipes added or edited on either phone into the recipe bank before anything reads it.
   setHouseholdRecipes(state.recipes);
   const today = useToday();
@@ -127,6 +127,15 @@ export default function App() {
     clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToastMsg(null), action ? 4500 : 2500);
   }, []);
+
+  // Say so when the server refuses an edit, rather than letting it quietly vanish.
+  const seenRejected = useRef(0);
+  useEffect(() => {
+    if (rejected <= seenRejected.current) return;
+    const n = rejected - seenRejected.current;
+    seenRejected.current = rejected;
+    toast(n === 1 ? "One change couldn't be saved. Please try it again." : `${n} changes couldn't be saved. Please try them again.`);
+  }, [rejected, toast]);
 
   const listItems = useMemo(
     () =>
@@ -183,12 +192,19 @@ export default function App() {
     toast('Saved to your recipes');
   };
 
+  // No "are you sure?" pop-up: delete straight away and offer Undo, like everywhere else.
   const deleteRecipe = (id: string) => {
     const r = RECIPES_BY_ID[id];
-    if (!confirm(`Delete "${r?.name ?? 'this recipe'}"? Planned dinners using it will show as removed.`)) return;
+    if (!r) return;
+    const previous = state.recipes[id];
     dispatch({ t: 'recipe', recipe: { id, deleted: true } as Recipe });
     setEditor(null);
-    toast(isBuiltIn(id) ? 'Recipe removed' : 'Recipe deleted');
+    setRecipeId(null);
+    toast(`${r.name} deleted`, {
+      label: 'Undo',
+      // Bring back exactly what was there: the household's copy, or the built-in one.
+      run: () => dispatch({ t: 'recipe', recipe: previous && !previous.deleted ? previous : r }),
+    });
   };
 
   const ctx: Ctx = {

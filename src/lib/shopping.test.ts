@@ -18,6 +18,34 @@ const recipes = {
 };
 
 describe('buildShoppingList', () => {
+  it('shows the same ingredient in different units as one row with both amounts', () => {
+    const items = buildShoppingList(
+      ['d1', 'd2'],
+      { d1: { kind: 'recipe', recipeId: 'p1' }, d2: { kind: 'recipe', recipeId: 'p2' } },
+      {
+        p1: r('p1', [{ name: 'Panko breadcrumbs', qty: 100, unit: 'g', aisle: 'Pantry' }]),
+        p2: r('p2', [{ name: 'panko breadcrumbs', qty: 1, unit: 'cup', aisle: 'Pantry' }]),
+      },
+    );
+    expect(items).toHaveLength(1);
+    expect(formatQty(items[0])).toBe('100 g + 1 cup');
+    expect(items[0].keys).toEqual(['panko breadcrumbs|g', 'panko breadcrumbs|cup']);
+    expect(items[0].forMeals).toEqual(['p1', 'p2']);
+  });
+
+  it('keeps a merged row on the main list if only one recipe calls it a cupboard staple', () => {
+    const items = buildShoppingList(
+      ['d1', 'd2'],
+      { d1: { kind: 'recipe', recipeId: 'p1' }, d2: { kind: 'recipe', recipeId: 'p2' } },
+      {
+        p1: r('p1', [{ name: 'olive oil', qty: 2, unit: 'tbsp', aisle: 'Pantry', staple: true }]),
+        p2: r('p2', [{ name: 'olive oil', qty: 250, unit: 'ml', aisle: 'Pantry' }]),
+      },
+    );
+    expect(items).toHaveLength(1);
+    expect(items[0].staple).toBe(false);
+  });
+
   it('merges the same ingredient across meals and records which meals need it', () => {
     const items = buildShoppingList(
       ['d1', 'd2', 'd3'],

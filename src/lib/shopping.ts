@@ -9,6 +9,9 @@ export interface ShoppingItem {
   staple: boolean;
   /** Names of the meals that need this item. */
   forMeals: string[];
+  /** Set when the same ingredient is needed in different units ("100 g + 1 cup"): one row, several amounts. */
+  keys?: string[];
+  qtyText?: string;
 }
 
 function normalise(name: string): string {
@@ -57,9 +60,31 @@ export function buildShoppingList(
     }
   }
 
-  return [...items.values()].sort(
+  return mergeSameName([...items.values()]).sort(
     (a, b) => AISLE_ORDER.indexOf(a.aisle) - AISLE_ORDER.indexOf(b.aisle) || a.name.localeCompare(b.name),
   );
+}
+
+/**
+ * "100 g panko" and "1 cup panko" can't be added up, but they're one thing to pick up:
+ * show a single row with both amounts. The row keeps every underlying key so ticks
+ * made before the rows were merged still count.
+ */
+function mergeSameName(items: ShoppingItem[]): ShoppingItem[] {
+  const byName = new Map<string, ShoppingItem>();
+  for (const item of items) {
+    const name = normalise(item.name);
+    const first = byName.get(name);
+    if (!first) {
+      byName.set(name, item);
+      continue;
+    }
+    first.keys = [...(first.keys ?? [first.key]), item.key];
+    first.qtyText = [first.qtyText ?? formatQty(first), formatQty(item)].filter(Boolean).join(' + ');
+    first.staple = first.staple && item.staple;
+    for (const m of item.forMeals) if (!first.forMeals.includes(m)) first.forMeals.push(m);
+  }
+  return [...byName.values()];
 }
 
 /** kg → g and L → ml, so "1 kg potatoes" and "500 g potatoes" add up. */
@@ -108,7 +133,8 @@ const WORD_UNITS: Record<string, string> = {
 };
 
 /** "500 g", "1½ kg", "3 cloves", "½" (for countable items). */
-export function formatQty(item: { qty?: number; unit?: string }): string {
+export function formatQty(item: { qty?: number; unit?: string; qtyText?: string }): string {
+  if (item.qtyText) return item.qtyText;
   if (item.qty == null) return '';
   let { qty } = item;
   let unit = item.unit ?? '';

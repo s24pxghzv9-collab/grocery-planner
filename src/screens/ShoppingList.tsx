@@ -26,21 +26,24 @@ export function ShoppingList({ ctx }: { ctx: Ctx }) {
   const done = doneMain.length + doneExtras.length;
   const total = needed.length + shop.extras.length;
 
-  const toggle = (key: string) => dispatch({ t: 'check', week: listWeek, key, on: !shop.checked[key] });
+  // A row can stand for the same ingredient in several units; act on all of them.
+  const keysOf = (key: string) => listItems.find((i) => i.key === key)?.keys ?? [key];
+  const setHave = (key: string, on: boolean) => keysOf(key).map((k) => ({ t: 'have' as const, week: listWeek, key: k, on }));
+  const toggle = (key: string) => dispatch(keysOf(key).map((k) => ({ t: 'check' as const, week: listWeek, key: k, on: !shop.checked[key] })));
 
   const alreadyHave = (item: ShoppingItem) => {
-    dispatch({ t: 'have', week: listWeek, key: item.key, on: true });
+    dispatch(setHave(item.key, true));
     toast(`${capitalise(item.name)} is off the list`, {
       label: 'Undo',
-      run: () => dispatch({ t: 'have', week: listWeek, key: item.key, on: false }),
+      run: () => dispatch(setHave(item.key, false)),
     });
   };
-  const putBack = (item: ShoppingItem) => dispatch({ t: 'have', week: listWeek, key: item.key, on: false });
+  const putBack = (item: ShoppingItem) => dispatch(setHave(item.key, false));
   const alwaysHave = (item: ShoppingItem, on: boolean) => {
     dispatch([
       { t: 'alwaysHave', name: item.name, on },
       // Coming back onto the list for good: clear this week's "already have" too.
-      ...(on ? [] : [{ t: 'have' as const, week: listWeek, key: item.key, on: false }]),
+      ...(on ? [] : setHave(item.key, false)),
     ]);
     toast(on ? `${capitalise(item.name)} will stay in "Check the cupboard"` : `${capitalise(item.name)} is back on shopping lists`);
   };

@@ -1944,3 +1944,22 @@ ol {
 .menu li.is-past .marker {
   opacity: 0.6;
 }
+
+/* Editor: ask before throwing away changes; ingredient rows are one line until you change the aisle */
+.discard-bar p {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.ing-meta-line {
+  align-self: flex-start;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 2px 0 2px 2px;
+  min-height: 24px;
+}
+.ing-meta-line span {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-left: 6px;
+}

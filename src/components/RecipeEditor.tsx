@@ -37,29 +37,50 @@ export function RecipeEditor({ draft: initial, heading, onSave, onDelete, onClos
     onSave(recipeFromDraft(d, parseAmount));
   };
 
+  // Don't lose typing to a stray tap outside the sheet: ask before discarding changes.
+  // A recipe that was just read from a link or screenshots always counts as unsaved work.
+  const [confirmClose, setConfirmClose] = useState(false);
+  const [openMeta, setOpenMeta] = useState<Record<string, boolean>>({});
+  const dirty = !initial.id || JSON.stringify(d) !== JSON.stringify(initial);
+  const requestClose = () => (dirty ? setConfirmClose(true) : onClose());
+
   const newCount = d.ingredients.filter((i) => i.isNew && i.name).length;
 
   return (
     <Sheet
       open
-      onClose={onClose}
+      onClose={requestClose}
       className={`editor ${catClass(d.category)}`}
       kicker={heading}
       title={d.name || 'New recipe'}
       footer={
+        confirmClose ? (
+          <div className="discard-bar">
+            <p>Leave without saving?</p>
+            <div className="sheet-footer-row">
+              <button className="btn btn-quiet danger-text" onClick={onClose}>
+                Discard changes
+              </button>
+              <button className="btn btn-primary grow" onClick={() => setConfirmClose(false)}>
+                Keep editing
+              </button>
+            </div>
+          </div>
+        ) : (
         <div className="sheet-footer-row">
           {onDelete && (
             <button className="btn btn-quiet danger-text" onClick={onDelete} aria-label="Delete recipe">
               <Trash2 size={18} />
             </button>
           )}
-          <button className="btn btn-quiet" onClick={onClose}>
+          <button className="btn btn-quiet" onClick={requestClose}>
             Cancel
           </button>
           <button className="btn btn-primary grow" onClick={save}>
             Save recipe
           </button>
         </div>
+        )
       }
     >
       {error && <p className="form-error">{error}</p>}
@@ -148,17 +169,26 @@ export function RecipeEditor({ draft: initial, heading, onSave, onDelete, onClos
                   <X size={16} />
                 </button>
               </div>
-              <div className="ing-edit-meta">
-                <select value={i.aisle} onChange={(e) => setIng(i.key, { aisle: e.target.value as Aisle })} aria-label="Aisle">
-                  {AISLE_ORDER.map((a) => (
-                    <option key={a}>{a}</option>
-                  ))}
-                </select>
-                <label className="check-inline">
-                  <input type="checkbox" checked={i.staple} onChange={(e) => setIng(i.key, { staple: e.target.checked })} />
-                  In the cupboard
-                </label>
-              </div>
+              {(i.isNew && i.name) || openMeta[i.key] ? (
+                <div className="ing-edit-meta">
+                  <select value={i.aisle} onChange={(e) => setIng(i.key, { aisle: e.target.value as Aisle })} aria-label="Aisle">
+                    {AISLE_ORDER.map((a) => (
+                      <option key={a}>{a}</option>
+                    ))}
+                  </select>
+                  <label className="check-inline">
+                    <input type="checkbox" checked={i.staple} onChange={(e) => setIng(i.key, { staple: e.target.checked })} />
+                    In the cupboard
+                  </label>
+                </div>
+              ) : (
+                i.name && (
+                  <button className="ing-meta-line" onClick={() => setOpenMeta((m) => ({ ...m, [i.key]: true }))} aria-label={`Change aisle for ${i.name}`}>
+                    {i.aisle}
+                    {i.staple ? ' · in the cupboard' : ''} <span>Change</span>
+                  </button>
+                )
+              )}
               {i.raw && <p className="ing-raw">{i.raw}</p>}
             </li>
           ))}

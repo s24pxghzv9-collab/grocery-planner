@@ -1963,3 +1963,9 @@ ol {
   text-underline-offset: 3px;
   margin-left: 6px;
 }
+
+/* Sheets: swipe the top down to close */
+.sheet-grab {
+  touch-action: none;
+  flex-shrink: 0;
+}

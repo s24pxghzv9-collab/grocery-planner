@@ -14,7 +14,8 @@ export function RecipeDetail({
 }: {
   recipeId: string | null;
   onClose: () => void;
-  onEdit: (recipe: Recipe) => void;
+  /** Leave out to make the sheet read-only (simple mode). */
+  onEdit?: (recipe: Recipe) => void;
 }) {
   const recipe = recipeId ? RECIPES_BY_ID[recipeId] : null;
   if (!recipe) return null;
@@ -31,9 +32,11 @@ export function RecipeDetail({
       }
       title={recipe.name}
       footer={
-        <button className="btn btn-quiet btn-block" onClick={() => onEdit(recipe)}>
-          <Pencil size={16} /> Edit name, ingredients or method
-        </button>
+        onEdit && (
+          <button className="btn btn-quiet btn-block" onClick={() => onEdit(recipe)}>
+            <Pencil size={16} /> Edit name, ingredients or method
+          </button>
+        )
       }
     >
       {recipe.image && <RecipeThumb recipe={recipe} size="hero" />}
@@ -49,17 +52,24 @@ export function RecipeDetail({
             <Users size={16} /> Serves {recipe.serves}
           </span>
         )}
-        <span className="muted">{recipe.ingredients.length} ingredients</span>
+        {recipe.ingredients.length > 0 && <span className="muted">{recipe.ingredients.length} ingredients</span>}
       </div>
 
+      {!onEdit && recipe.ingredients.length === 0 && !recipe.method?.length && (
+        <p className="muted">No recipe saved for this one, just the name.</p>
+      )}
+
+      {(onEdit || recipe.ingredients.length > 0) && (
       <section>
         <div className="section-head">
           <h3 className="section-label">Ingredients</h3>
-          <button className="link" onClick={() => onEdit(recipe)}>
-            Edit
-          </button>
+          {onEdit && (
+            <button className="link" onClick={() => onEdit(recipe)}>
+              Edit
+            </button>
+          )}
         </div>
-        {recipe.ingredients.length === 0 && (
+        {onEdit && recipe.ingredients.length === 0 && (
           <p className="muted">
             No ingredients yet, so nothing goes on the shopping list.{' '}
             <button className="link inline" onClick={() => onEdit(recipe)}>
@@ -94,6 +104,7 @@ export function RecipeDetail({
           </>
         )}
       </section>
+      )}
 
       {recipe.method && recipe.method.length > 0 && (
         <section>

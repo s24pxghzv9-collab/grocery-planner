@@ -14,15 +14,19 @@ import { Home } from './screens/Home';
 import { Plan } from './screens/Plan';
 import { Recipes } from './screens/Recipes';
 import { ShoppingList } from './screens/ShoppingList';
-import type { AppState, DayPlan, Recipe } from './types';
+import { SimpleList } from './screens/SimpleList';
+import { FULL, SIMPLE_LIST } from './lib/features';
+import type { AppState, DayPlan, Op, Recipe } from './types';
 
 type Tab = 'home' | 'plan' | 'list' | 'recipes';
-const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
+const ALL_TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'home', label: 'Today', icon: House },
   { id: 'plan', label: 'Plan', icon: CalendarDays },
   { id: 'list', label: 'Shopping', icon: ShoppingBasket },
   { id: 'recipes', label: 'Recipes', icon: BookOpen },
 ];
+// Simple mode parks the Recipes tab; recipes are still chosen from the picker.
+const TABS = FULL ? ALL_TABS : ALL_TABS.filter((t) => t.id !== 'recipes');
 
 export interface ToastAction {
   label: string;
@@ -52,7 +56,7 @@ export interface Ctx {
 
 function readTab(): Tab {
   const t = location.hash.replace('#/', '').split('?')[0];
-  if (t === 'add') return 'recipes';
+  if (t === 'add') return FULL ? 'recipes' : 'home';
   return TABS.some((x) => x.id === t) ? (t as Tab) : 'home';
 }
 
@@ -128,6 +132,23 @@ export default function App() {
     toastTimer.current = window.setTimeout(() => setToastMsg(null), action ? 4500 : 2500);
   }, []);
 
+  // Simple mode has one ongoing list: move anything still to buy from the weekly lists into it.
+  useEffect(() => {
+    if (FULL) return;
+    const ops: Op[] = [];
+    for (const week of [currentWeek, nextWeek]) {
+      for (const e of weekShopping(state, week).extras) {
+        if (e.checked) continue;
+        if (!simpleShop.extras.some((x) => x.text.toLowerCase() === e.text.toLowerCase())) {
+          ops.push({ t: 'extra', week: SIMPLE_LIST, item: e });
+        }
+        ops.push({ t: 'extraDel', week, id: e.id });
+      }
+    }
+    if (ops.length) dispatch(ops);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.shopping, currentWeek, nextWeek]);
+
   // Say so when the server refuses an edit, rather than letting it quietly vanish.
   const seenRejected = useRef(0);
   useEffect(() => {
@@ -146,7 +167,10 @@ export default function App() {
     [listWeek, state.plans, state.recipes, state.alwaysHave],
   );
   const listShop = weekShopping(state, listWeek);
-  const listSummary = {
+  const simpleShop = weekShopping(state, SIMPLE_LIST);
+  const listSummary = !FULL
+    ? { label: '', remaining: simpleShop.extras.filter((e) => !e.checked).length }
+    : {
     label: weekLabel(listWeek, currentWeek),
     remaining:
       listItems.filter((i) => !i.staple && !listShop.checked[i.key] && !listShop.have?.[i.key]).length +
@@ -235,8 +259,8 @@ export default function App() {
     <div className="app">
       {tab === 'home' && <Home ctx={ctx} />}
       {tab === 'plan' && <Plan ctx={ctx} />}
-      {tab === 'list' && <ShoppingList ctx={ctx} />}
-      {tab === 'recipes' && <Recipes ctx={ctx} />}
+      {tab === 'list' && (FULL ? <ShoppingList ctx={ctx} /> : <SimpleList ctx={ctx} />)}
+      {tab === 'recipes' && FULL && <Recipes ctx={ctx} />}
 
       <nav className="tab-bar">
         {TABS.map(({ id, label, icon: Icon }) => (
@@ -257,6 +281,7 @@ export default function App() {
           const recipe = recipeFromDraft({ ...draftFromText(name), name, ingredients: [] }, parseAmount);
           dispatch({ t: 'recipe', recipe });
           onPick(day, { kind: 'recipe', recipeId: recipe.id });
+          if (!FULL) return;
           toast(`${recipe.name} added`, {
             label: 'Add ingredients',
             run: () => {
@@ -270,10 +295,14 @@ export default function App() {
       <RecipeDetail
         recipeId={recipeId}
         onClose={() => setRecipeId(null)}
-        onEdit={(r) => {
-          setRecipeId(null);
-          setEditor({ draft: draftFromRecipe(r), heading: 'Edit recipe' });
-        }}
+        onEdit={
+          FULL
+            ? (r) => {
+                setRecipeId(null);
+                setEditor({ draft: draftFromRecipe(r), heading: 'Edit recipe' });
+              }
+            : undefined
+        }
       />
       {adding !== null && (
         <AddRecipe

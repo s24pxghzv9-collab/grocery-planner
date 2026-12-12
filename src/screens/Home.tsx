@@ -7,6 +7,7 @@ import { SyncBadge } from '../components/SyncBadge';
 import { RecipeThumb } from '../components/RecipeThumb';
 import type { Recipe } from '../types';
 import type { Ctx } from '../App';
+import { FULL } from '../lib/features';
 
 const HISTORY_START_DAYS = 14;
 const HISTORY_STEP_DAYS = 28;
@@ -20,6 +21,8 @@ export function Home({ ctx }: { ctx: Ctx }) {
   const upcoming = weekDays(currentWeek).filter((d) => d > today);
   const [historyDays, setHistoryDays] = useState(HISTORY_START_DAYS);
   const tonight = describePlan(state.plans[today]);
+  // A meal typed in by name only has nothing to show in simple mode, so no "View recipe".
+  const hasRecipe = FULL || !!(tonight?.recipe && (tonight.recipe.ingredients.length || tonight.recipe.method?.length));
   const nextWeek = addDays(currentWeek, 7);
   const nextDays = weekDays(nextWeek);
   const nextPlanned = nextDays.filter((d) => state.plans[d]).length;
@@ -42,7 +45,7 @@ export function Home({ ctx }: { ctx: Ctx }) {
         <p className="kicker">Tonight</p>
         {tonight ? (
           <>
-            {tonight.recipe ? (
+            {tonight.recipe && hasRecipe ? (
               <button className="tonight-glance" onClick={() => openRecipe(tonight.recipe!.id)}>
                 <span className="tonight-text">
                   <h2 className="tonight-dish">{tonight.title}</h2>
@@ -53,9 +56,9 @@ export function Home({ ctx }: { ctx: Ctx }) {
             ) : (
               <h2 className="tonight-dish">{tonight.title}</h2>
             )}
-            {tonight.recipe && <IngredientGlance recipe={tonight.recipe} />}
+            {FULL && tonight.recipe && <IngredientGlance recipe={tonight.recipe} />}
             <div className="tonight-actions">
-              {tonight.recipe && (
+              {tonight.recipe && hasRecipe && (
                 <button className="btn btn-inverse" onClick={() => openRecipe(tonight.recipe!.id)}>
                   View recipe
                 </button>
@@ -135,7 +138,8 @@ export function Home({ ctx }: { ctx: Ctx }) {
         <span className="row-link-text">
           <strong>Shopping list</strong>
           <span className="muted small">
-            {listSummary.remaining === 0 ? 'Nothing to buy' : `${listSummary.remaining} to buy`} · {listSummary.label.toLowerCase()}
+            {listSummary.remaining === 0 ? 'Nothing to buy' : `${listSummary.remaining} to buy`}
+            {listSummary.label && ` · ${listSummary.label.toLowerCase()}`}
           </span>
         </span>
         <ChevronRight size={20} className="muted" />

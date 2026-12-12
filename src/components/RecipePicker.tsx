@@ -5,6 +5,7 @@ import { addDays, dayName, shortDate } from '../lib/dates';
 import { NOTE_ICON, QUICK_NOTES, recipeMeta, splitNote } from '../lib/plan';
 import type { Category, DayPlan } from '../types';
 import { catClass } from './Marker';
+import { FULL } from '../lib/features';
 import { Sheet } from './Sheet';
 
 interface Props {
@@ -257,7 +258,7 @@ export function RecipePicker({ day, plans, weekDays, onPick, onNewRecipe, onClos
               <Plus size={20} />
               <span className="recipe-row-text">
                 <span className="recipe-row-name">Add “{query.trim()}”</span>
-                <span className="recipe-row-meta">New recipe: you add the ingredients</span>
+                <span className="recipe-row-meta">{FULL ? 'New recipe: you add the ingredients' : 'Add as a new meal'}</span>
               </span>
             </button>
           </li>

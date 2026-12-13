@@ -1,0 +1,178 @@
+/* ==========================================================================
+   "Garden" theme draft, after the iamafoodblog.com recipe card:
+   forest green ink on cream, a lime highlight, outlined cards and pill buttons
+   with a small hard shadow, and little typewriter labels.
+   ========================================================================== */
+
+:root {
+  --mono: 'DM Mono', ui-monospace, 'SF Mono', monospace;
+
+  --paper: #fbfae6;
+  --surface: #fffef4;
+  --sunk: #eef2cf;
+  --ink: #10462c;
+  --ink-2: #2c5b40;
+  --muted: #4e7258;
+  --line: #d9e4b9;
+  --line-strong: #10462c;
+  --accent: #2b8544;
+  --lime: #eefda2;
+  --leaf: #cfe9a3;
+
+  --edge: inset 0 0 0 1px var(--ink);
+  --lift: 1px 3px 0 0 rgba(16, 70, 44, 0.55);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0c2619;
+    --surface: #123222;
+    --sunk: #19402c;
+    --ink: #fbfae6;
+    --ink-2: #dfe8c8;
+    --muted: #a9c19f;
+    --line: #24503a;
+    --line-strong: #cfe9a3;
+    --accent: #cfe9a3;
+    --lime: #1d5a39;
+    --leaf: #2b6e47;
+    --edge: inset 0 0 0 1px #cfe9a3;
+    --lift: 1px 3px 0 0 rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Little typewriter labels: "tonight", "next week" */
+.kicker,
+.section-label,
+.menu-day-name,
+.segmented-sub,
+.completed summary > span:first-child {
+  font-family: var(--mono);
+  font-weight: 400;
+  text-transform: lowercase;
+  letter-spacing: 0;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+/* Tonight: the lime card with an outline, like the recipe header */
+.tonight {
+  background: var(--lime);
+  color: var(--ink);
+  border-radius: 26px;
+  box-shadow: var(--edge), var(--lift);
+}
+.tonight .kicker {
+  color: var(--accent);
+}
+.tonight-meta {
+  opacity: 1;
+  color: var(--ink-2);
+}
+.tonight .btn-text-inverse {
+  color: var(--ink);
+  opacity: 1;
+}
+
+/* Pill buttons with an outline and a small hard shadow */
+.btn {
+  border-radius: 999px;
+  font-weight: 500;
+}
+.btn-primary,
+.btn-inverse {
+  background: var(--accent);
+  color: #fbfae6;
+  box-shadow: var(--edge), var(--lift);
+}
+.btn-quiet {
+  background: var(--leaf);
+  color: var(--ink);
+  box-shadow: var(--edge), var(--lift);
+}
+@media (prefers-color-scheme: dark) {
+  .btn-primary,
+  .btn-inverse {
+    color: #0c2619;
+  }
+}
+
+/* Outlined boxes */
+.row-link,
+.add-item {
+  background: var(--surface);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: var(--edge), var(--lift);
+}
+.filter {
+  background: var(--surface);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.filter.on {
+  background: var(--accent);
+  border-color: var(--ink);
+  color: #fbfae6;
+}
+.segmented {
+  background: var(--surface);
+  box-shadow: var(--edge);
+  border-radius: 999px;
+}
+.segmented button {
+  border-radius: 999px;
+}
+.segmented button.on {
+  background: var(--lime);
+  box-shadow: var(--edge);
+}
+
+/* Ticks: pale green circles that fill dark green */
+.check-circle {
+  border: 1px solid var(--ink);
+  background: var(--surface);
+}
+.check-circle.on {
+  background: var(--accent);
+  border-color: var(--ink);
+  color: #fbfae6;
+}
+
+/* Recipe sheet */
+.sheet {
+  background: var(--surface);
+}
+.ingredients li {
+  border-bottom-color: var(--line);
+}
+.ingredients-qty {
+  font-weight: 700;
+}
+.ingredients li.staple span:last-child {
+  color: var(--muted);
+}
+.method-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--leaf);
+  box-shadow: var(--edge), var(--lift);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: var(--ink);
+}
+.method li {
+  grid-template-columns: 36px 1fr;
+}
+
+/* Tab bar */
+.tab-bar {
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  border-top-color: var(--line);
+}
+.tab-bar button.on {
+  color: var(--accent);
+}

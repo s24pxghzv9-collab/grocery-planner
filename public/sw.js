@@ -2,7 +2,7 @@
 // supermarket). Pages are network-first so new versions show up straight away;
 // built assets have unique names, so they're served from the cache. The /api/ sync
 // calls are never cached.
-const CACHE = 'dinners-v1';
+const CACHE = 'dinners-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
